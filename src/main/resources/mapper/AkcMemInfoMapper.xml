@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.AkcMemInfoMapper">
+
+	<!-- 정보 삭제처리(사업자번호 전체) -->
+	<delete id="delBizrNoMemInfo" parameterType="String">
+		DELETE API_ORG_MEM_INFO
+		WHERE BIZR_NO = #{buzNo}
+	</delete>
+	
+	<!-- 정보 등록처리 -->
+	<insert id="insMemInfo" parameterType="AkcMerInfoResponseItemDTO">
+		INSERT INTO API_ORG_MEM_INFO(
+			BIZR_NO,
+			MER_NO,
+			MER_NM,
+			CARD_CO,
+			RSV_NM,
+			ZIP_CD,
+			ADDR,
+			MER_TYPE_CARD,
+			SINYONG_FEE_RATE,
+			CHECK_FEE_RATE_C,
+			CHECK_FEE_RATE_B,
+			SOME3_PERIOD,
+			STL_BANK_CD,
+			CON_DATE,
+			CNCL_DATE,
+			REG_DT,
+			REG_ID
+		)VALUES(
+			#{item.buzNo},
+			#{item.merNo},
+			#{item.merNm},
+			#{item.cardCo},
+			#{item.rsvNm},
+			#{item.zipCd},
+			#{item.addr, typeHandler=safeDbPi},
+			#{item.merTypeCard},
+			#{item.singyongFeeRate},
+			#{item.singyongFeeRate},
+			#{item.checkFeeRateB},
+			#{item.SOME3Period},
+			#{item.SOME3Period},
+			#{item.contDate},
+			#{item.cnclDate},
+			#{regId},
+			#{regDt}
+		)
+	</insert>
+	
+	<select id="getMemNo">
+		SELECT
+			  MER_NO
+		FROM  API_ORG_MEM_INFO
+		WHERE BIZR_NO = #{bizrNo}
+		GROUP BY MER_NO
+	</select>
+
+</mapper>

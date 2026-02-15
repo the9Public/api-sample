@@ -1,0 +1,47 @@
+{"properties": [
+  {
+    "name": "service.akc.service-code",
+    "type": "java.lang.String",
+    "description": "제공 서비스코드"
+  },
+  {
+    "name": "service.akc.is-batch-master",
+    "type": "java.lang.String",
+    "description": "배치마스터여부(배치마스터만 배치수행)"
+  },
+  {
+    "name": "service.akc.use-real-connection",
+    "type": "java.lang.String",
+    "description": "운영서비스 이용여부"
+  },
+  {
+    "name": "service.akc.remain_log_days.main",
+    "type": "java.lang.String",
+    "description": "로그를 보관할 주기 api_sample_..._hist 테이블들"
+  },
+  {
+    "name": "service.akc.remain_log_days.data",
+    "type": "java.lang.String",
+    "description": "로그를 보관할 주기 api_sample_data_hist 테이블"
+  },
+  {
+    "name": "service.akc.reject_bizrno",
+    "type": "java.lang.String",
+    "description": "거절할 사업자번호 , 로 구분자 처리"
+  },
+  {
+    "name": "service.enforce.bypass.password",
+    "type": "java.lang.String",
+    "description": "인증 강제허용 패스워드 (최소 64자리 이상)"
+  },
+  {
+    "name": "service.akc.callback.uri",
+    "type": "java.lang.String",
+    "description": "callback URI"
+  },
+  {
+    "name": "service.enforce.bypass.id.prefix",
+    "type": "java.lang.String",
+    "description": "인증 강제시 ID 접두사"
+  }
+]}

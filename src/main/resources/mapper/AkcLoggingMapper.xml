@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.AkcLoggingMapper">
+
+    <!-- JOB_NO 획득 -->
+	<select id="getJobNo" resultType="Long" >
+		SELECT SEQ_API_ORG_JOB_NO.NEXTVAL FROM DUAL
+	</select>
+	
+	<!-- 요청이력 저장 -->
+	<insert id="insertReqHist" parameterType="AkcLoggingReqDTO">
+		INSERT INTO API_ORG_REQ_HIST
+		(
+		    job_no, 
+		    bizr_no, 
+		    req_opt, 
+		    req_dt, 
+		    req_tm, 
+		    api_id, 
+		    fr_dt, 
+		    to_dt, 
+		    reg_dt, 
+		    reg_id
+		)
+		VALUES(
+		    #{jobNo},
+		    #{bizrNo},
+		    #{reqOpt},
+		    TO_CHAR(SYSDATE,'YYYYMMDD'),
+		    TO_CHAR(SYSDATE,'HH24MISS'),
+		    #{apiId},
+		    #{frDt},
+		    #{toDt},
+		    TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		    #{loginId}
+		)
+	</insert>
+	
+	<!-- 데이터 이력 저장 -->
+	<update id="insertDataHist" parameterType="AkcLoggingDataDTO">
+		MERGE INTO API_ORG_DATA_HIST A
+		USING (
+		    SELECT
+		          #{jobNo} AS JOB_NO,
+		          #{bizrNo} AS BIZR_NO,
+		          #{conExcptYn} AS CON_EXCPT_YN,
+		          TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS') AS TDT,
+		          #{loginId} AS LOGIN_ID
+		    FROM  DUAL
+		) B
+		ON    (A.JOB_NO = B.JOB_NO)
+		WHEN NOT MATCHED THEN
+		    INSERT (
+		        JOB_NO,
+		        BIZR_NO,
+		        CON_EXCPT_YN,
+		        REG_DT,
+		        REG_ID
+		    )
+		    VALUES(
+		        B.JOB_NO,
+		        B.BIZR_NO,
+		        B.CON_EXCPT_YN,
+		        B.TDT,
+		        B.LOGIN_ID
+		    )
+		WHEN MATCHED THEN
+		    UPDATE
+		    SET CON_EXCPT_YN = NVL(B.CON_EXCPT_YN,CON_EXCPT_YN),
+		        UPD_DT = B.TDT,
+		        UPD_ID = B.LOGIN_ID
+	</update>
+	
+	<!-- REQ_DATA 갱신 -->
+	<update id="updReqData" parameterType="AkcLoggingDataDTO">
+	   UPDATE API_ORG_DATA_HIST
+	   SET   REQ_DATA = #{reqData, jdbcType=BLOB}
+	   WHERE JOB_NO = #{jobNo}
+	</update>
+    <!-- CON_EXCPT_DATA 갱신 -->
+    <update id="updConExcptData" parameterType="AkcLoggingDataDTO">
+       UPDATE API_ORG_DATA_HIST
+       SET   CON_EXCPT_DATA = #{conExcptData, jdbcType=BLOB}
+       WHERE JOB_NO = #{jobNo}
+    </update>
+    <!-- RES_DATA 갱신 -->
+    <update id="updResData" parameterType="AkcLoggingDataDTO">
+       UPDATE API_ORG_DATA_HIST
+       SET   RES_DATA = #{resData, jdbcType=BLOB}
+       WHERE JOB_NO = #{jobNo}
+    </update>
+	
+	<!-- 응답이력 저장 -->
+	<insert id="insertResHist" parameterType="AkcLoggingResDTO">
+		INSERT INTO API_ORG_RES_HIST
+		(
+		    job_no, 
+		    bizr_no, 
+		    res_dt, 
+		    res_tm, 
+		    timestamp, 
+		    status, 
+		    reg_dt, 
+		    reg_id
+		)
+		VALUES(
+		    #{jobNo},
+		    #{bizrNo},
+		    TO_CHAR(SYSDATE,'YYYYMMDD'),
+		    TO_CHAR(SYSDATE,'HH24MISS'),
+		    #{timestamp},
+		    #{status},
+		    TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS'),
+		    #{loginId}
+		)
+	</insert>
+	
+
+</mapper>

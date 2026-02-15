@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.CodeCacherMapper">
+
+    <!-- 코드 캐싱 -->
+	<select id="OrgCodeCaching" resultType="AkcOrgCodeMapDTO">
+		SELECT
+		      CODE_NM AS codeNm,
+		      REMK2 AS finOrgCd,
+		      REMK3 AS OrgCd,
+		      USE_YN AS useYn
+		FROM  CODE_TABLE A
+		WHERE CODE_GRP = '802'
+		AND   REMK1 = 'LC'
+	</select>
+
+    <!-- 금융기관코드 캐싱 -->
+    <select id="OrgFinCodeCaching" resultType="AkcOrgCodeMapDTO">
+        SELECT
+              CODE_NM AS codeNm,
+              REMK2 AS finOrgCd,
+              REMK3 AS OrgCd,
+              USE_YN AS useYn
+        FROM  CODE_TABLE A
+        WHERE CODE_GRP = '802'
+        AND   REMK1 = 'LFC'
+    </select>
+	
+
+</mapper>

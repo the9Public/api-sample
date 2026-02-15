@@ -1,0 +1,2 @@
+org.springframework.context.ApplicationContextInitializer=\
+the9a.sample.api_sample.SafeDbInitializer

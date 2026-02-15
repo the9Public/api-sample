@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.batch.mapper.AkcOrgDataLoadSOME2BatchMapper">
+
+	<!-- 마지막 승인 거래일자 획득 -->
+	<select id="getLstTrxDt" resultType="AkcUserInfoDTO" >
+        SELECT
+              LOGIN_ID,
+              MAX(TRD_DT) AS SCR_DT
+        FROM  SOME2_DATA_TABLE
+        WHERE LOGIN_ID IN
+        <foreach item="loginId" collection="userIdList" open="(" separator="," close=")">
+             #{loginId, jdbcType=VARCHAR}
+        </foreach>
+        GROUP BY LOGIN_ID
+	</select>
+    
+    <!-- 매입일갱신 -->
+    <update id="updLstScpDt" parameterType="AkcUserInfoWithBizrNoDTO">
+        UPDATE API_ORG_AGREE_USER
+        SET   LST_SOME2_DT = #{scrDt}
+        WHERE BIZR_NO = #{bizrNo}
+        AND   LOGIN_ID = #{loginId}
+    </update>
+	
+
+</mapper>

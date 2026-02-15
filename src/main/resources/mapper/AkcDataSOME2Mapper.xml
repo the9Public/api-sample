@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.AkcDataSOME2Mapper">
+
+    <!-- SOME2_DATA_TABLE 인입 -->
+    <insert id="insOrgRsrvCashBkdn" parameterType="AkcActOrgSome2DTO">
+		INSERT INTO SOME2_DATA_TABLE
+		(
+		    JOB_DT,
+		    LOGIN_ID,
+		    FIN_ORG_CD,
+		    CARD_TYPE,
+		    TRD_DT,
+		    APRV_NO,
+		    PURCH_DT,
+		    RSRV_DT,
+		    CANCEL_YN,
+		    TRD_AMT,
+		    RSRV_AMT,
+		    FEE,
+		    FR_FEE,
+		    PNT_FEE,
+		    ETC_FEE,
+		    FST_RGTR_ID,
+		    FST_RGT_DTM,
+		    SRC_ORG,
+		    MEM_GRP_ID,
+		    CARDNO
+		)
+		SELECT
+		      #{jobDt} AS JOB_DT,
+		      #{loginId} AS LOGIN_ID,
+		      #{finOrgCd} AS FIN_ORG_CD,
+		      #{cardType} AS CARD_TYPE,
+		      #{trdDt} AS TRD_DT,
+		      #{aprvNo} AS APRV_NO,
+		      #{purchDt} AS PURCH_DT,
+		      #{rsrvDt} AS RSRV_DT,
+		      #{cancelYn} AS CANCEL_YN,
+		      #{trdAmt} AS TRD_AMT,
+		      #{rsrvAmt} AS RSRV_AMT,
+		      #{fee} AS FEE,
+		      #{frFee} AS FR_FEE,
+		      #{pntFee} AS PNT_FEE,
+		      #{etcFee} AS ETC_FEE,
+		      #{loginId} AS FST_RGTR_ID,
+		      SYSDATE AS FST_RGT_DTM,
+		      #{srcOrg} AS SRC_ORG,
+		      #{memGrpId} AS MEM_GRP_ID,
+		      ' ' AS CARDNO
+		FROM  DUAL
+		WHERE NOT EXISTS(
+		    SELECT 1
+		    FROM  SOME2_DATA_TABLE
+		    WHERE LOGIN_ID = #{loginId}
+		    AND   FIN_ORG_CD = #{finOrgCd}
+		    AND   TRD_DT = #{trdDt}
+		    AND   APRV_NO = #{aprvNo}
+		)
+    </insert>
+
+</mapper>

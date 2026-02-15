@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.batch.mapper.AkcLogCleanMapper">
+
+    <!-- REQ 삭제 -->
+    <delete id="delReqHist" parameterType="String">
+    <![CDATA[
+        DELETE FROM API_ORG_REQ_HIST
+        WHERE REG_DT < #{targetDate}
+    ]]>
+    </delete>
+    
+    <!-- RES 삭제 -->
+    <delete id="delResHist" parameterType="String">
+    <![CDATA[
+        DELETE FROM API_ORG_RES_HIST
+        WHERE REG_DT <= #{targetDate}
+    ]]>
+    </delete>
+    
+    <!-- DATA 삭제 -->
+    <delete id="delDataHist" parameterType="String">
+    <![CDATA[
+        DELETE FROM API_ORG_DATA_HIST
+        WHERE REG_DT < #{targetDate}
+    ]]>
+    </delete>
+    
+
+</mapper>

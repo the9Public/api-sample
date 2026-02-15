@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.AkcDataSOME3Mapper">
+
+    <!-- SOME3_DATA_TABLE 인입 -->
+    <insert id="insOrgIncmCashBkdn" parameterType="AkcActOrgSome3DTO">
+        MERGE INTO SOME3_DATA_TABLE ORG
+        USING (
+            SELECT
+                  #{loginId} AS LOGIN_ID,
+                  #{payDt} AS PAY_DT,
+                  #{cardOrgCd} AS CARD_ORG_CD,
+                  #{cardOrgNm} AS CARD_ORG_NM,
+                  #{memGrpId} AS MEM_NO,
+                  #{bankOrgCd} AS BANK_ORG_CD,
+                  #{bankOrgNm} AS BANK_ORG_NM,
+                  #{acntNo} AS ACNT_NO,
+                  #{salesCnt} AS SALES_CNT,
+                  #{salesAmt} AS SALES_AMT,
+                  #{deferAmt} AS DEFER_AMT,
+                  #{vat} AS VAT,
+                  #{etcAmt} AS ETC_AMT,
+                  #{finalAmt} AS FINAL_AMT
+            FROM  DUAL
+        ) SRC
+        ON  (
+            ORG.LOGIN_ID = SRC.LOGIN_ID 
+        AND ORG.PAY_DT = SRC.PAY_DT 
+        AND ORG.CARD_ORG_CD = SRC.CARD_ORG_CD
+        )
+        WHEN MATCHED THEN
+            UPDATE SET
+                ORG.CARD_ORG_NM = SRC.CARD_ORG_NM,
+                ORG.MEM_NO = SRC.MEM_NO,
+                ORG.BANK_ORG_CD = SRC.BANK_ORG_CD,
+                ORG.BANK_ORG_NM = SRC.BANK_ORG_NM,
+                ORG.ACNT_NO = SRC.ACNT_NO,
+                ORG.SALES_CNT = SRC.SALES_CNT,
+                ORG.SALES_AMT = SRC.SALES_AMT,
+                ORG.DEFER_AMT = SRC.DEFER_AMT,
+                ORG.VAT = SRC.VAT,
+                ORG.ETC_AMT = SRC.ETC_AMT,
+                ORG.FINAL_AMT = SRC.FINAL_AMT,
+                ORG.UPD_ID = SRC.LOGIN_ID,
+                ORG.UPD_DT = SYSDATE
+        WHEN NOT MATCHED THEN
+            INSERT (
+                LOGIN_ID,
+                PAY_DT,
+                CARD_ORG_CD,
+                CARD_ORG_NM,
+                MEM_NO,
+                
+                BANK_ORG_CD,
+                BANK_ORG_NM,
+                ACNT_NO,
+                SALES_CNT,
+                SALES_AMT,
+                
+                DEFER_AMT,
+                VAT,
+                ETC_AMT,
+                FINAL_AMT,
+                RGT_ID,
+                
+                RGT_DT
+            )
+            VALUES
+            (
+                SRC.LOGIN_ID,
+                SRC.PAY_DT,
+                SRC.CARD_ORG_CD,
+                SRC.CARD_ORG_NM,
+                SRC.MEM_NO,
+                
+                SRC.BANK_ORG_CD,
+                SRC.BANK_ORG_NM,
+                SRC.ACNT_NO,
+                SRC.SALES_CNT,
+                SRC.SALES_AMT,
+                
+                SRC.DEFER_AMT,
+                SRC.VAT,
+                SRC.ETC_AMT,
+                SRC.FINAL_AMT,
+                SRC.LOGIN_ID,
+                
+                SYSDATE
+            )
+    </insert>
+
+</mapper>

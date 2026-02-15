@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.AkcDataAuthMapper">
+
+    <!-- SOME_DATA_TABLE 인입 -->
+    <insert id="insOrgBkdn" parameterType="AkcOrgDTO">
+		INSERT INTO SOME_DATA_TABLE (
+            JOB_DT,
+            LOGIN_ID,
+            FIN_ORG_CD,
+            TRX_DT,
+            TRX_TM,
+            APRV_NO,
+            TRX_TYPE,
+            TRX_AMT,
+            CANCEL_YN,
+            ALOT_MONTHS_CNT,
+            FST_RGTR_ID,
+            FST_RGT_DTM,
+            SRC_ORG,
+            MEM_GRP_ID
+        )
+        SELECT
+              #{jobDt} AS JOB_DT,
+              #{loginId} AS LOGIN_ID,
+              #{finOrgCd} AS FIN_ORG_CD,
+              #{trxDt} AS TRX_DT,
+              #{trxTm} AS TRX_TM,
+              #{aprvNo} AS APRV_NO,
+              #{trxType} AS TRX_TYPE,
+              #{trxAmt} AS TRX_AMT,
+              #{cancelYn} AS CANCEL_YN,
+              #{alotMonthsCnt} AS ALOT_MONTHS_CNT,
+              #{loginId} AS FST_RGTR_ID,
+              #{recordDtm} AS FST_RGT_DTM,
+              #{srcOrg} AS SRC_ORG,
+              #{memGrpId} AS MEM_GRP_ID
+        FROM  DUAL
+        WHERE NOT EXISTS(
+            SELECT 1
+            FROM  BSS_BKDN
+            WHERE LOGIN_ID = #{loginId}
+            AND   FIN_ORG_CD = #{finOrgCd}
+            AND   TRX_DT = #{trxDt}
+            AND   TRX_TM = #{trxTm}
+            AND   APRV_NO = #{aprvNo}
+            AND   TRX_TYPE = #{trxType}
+            AND   TRX_AMT = #{trxAmt}
+            AND   CANCEL_YN = #{cancelYn}
+            AND   ALOT_MONTHS_CNT = #{alotMonthsCnt}
+        )
+    </insert>
+    
+    <!-- SOME_DATA_TOT_TABLE 인입 -->
+    <insert id="insOrgTotBkdn" parameterType="AkcOrgTotDTO">
+		INSERT INTO SOME_DATA_TOT_TABLE
+		(
+		    JOB_DT,
+		    LOGIN_ID,
+		    TRX_DT,
+		    TRX_AMT,
+		    TRX_CNT,
+		    APRV_AMT,
+		    APRV_CNT,
+		    CNCL_AMT,
+		    CNCL_CNT,
+		    FST_RGTR_ID,
+		    FST_RGT_DTM,
+		    SRC_ORG,
+		    MEM_GRP_ID
+		)
+		SELECT
+		      #{jobDt} AS JOB_DT,
+		      #{loginId} AS LOGIN_ID,
+		      #{trxDt} AS TRX_DT,
+		      #{trxAmt} AS TRX_AMT,
+		      #{trxCnt} AS TRX_CNT,
+		      #{aprvAmt} AS APRV_AMT,
+		      #{aprvCnt} AS APRV_CNT,
+		      #{cnclAmt} AS CNCL_AMT,
+		      #{cnclCnt} AS CNCL_CNT,
+		      #{loginId} AS FST_RGTR_ID,
+		      #{recordDtm} AS FST_RGT_DTM,
+		      #{srcOrg} AS SRC_ORG,
+		      #{memGrpId} AS MEM_GRP_ID
+		FROM  DUAL
+		WHERE NOT EXISTS (
+		    SELECT 1
+		    FROM  BSS_TOT_BKDN
+		    WHERE LOGIN_ID = #{loginId}
+		    AND   TRX_DT = #{trxDt}
+		)
+    </insert>
+
+</mapper>

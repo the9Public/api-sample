@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.common.mapper.AkcAgreeMapper">
+
+    <!-- 동의 유효여부 확인 -->
+	<select id="validAgree" resultType="Integer" parameterType="AkcUserInfoWithBizrNoDTO">
+		SELECT
+		      NVL(SUM(NVL2(DISAGREE_DT,0,1)),0)
+		FROM  API_ORG_AGREE A
+		    INNER JOIN
+		      API_ORG_AGREE_USER B
+		  ON  A.BIZR_NO = B.BIZR_NO
+		WHERE A.BIZR_NO = #{bizrNo}
+		AND   B.LOGIN_ID = #{loginId}
+		AND   TO_DT >= TO_CHAR(SYSDATE,'YYYYMMDD')
+	</select>
+	
+    <!-- 동의 철회 유효여부 확인 -->
+    <select id="validDisagree" resultType="Integer" parameterType="String">
+        SELECT
+              COUNT(*)
+        FROM  API_ORG_AGREE
+        WHERE BIZR_NO = #{bizrNo}
+        AND   TO_DT >= TO_CHAR(SYSDATE,'YYYYMMDD')
+    </select>
+	
+	<!-- 동의여부 머징 -->
+	<update id="mergeAgree" parameterType="AkcDataMergeAgreeDTO">
+		MERGE INTO API_ORG_AGREE A
+		USING (
+		    SELECT
+		          #{mbsrId} AS BIZR_NO,
+		          #{agcyId} AS AGCY_ID,
+		          #{strtDate} AS FR_DT,
+		          #{endDate} AS TO_DT,
+		          #{disagreeDate} AS DISAGREE_DT,
+		          TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS') AS TDAY,
+		          #{loginId} AS LOGIN_ID
+		    FROM  DUAL
+		) B
+		ON   (A.BIZR_NO = B.BIZR_NO)
+		WHEN MATCHED THEN
+		    UPDATE
+		    SET   A.AGCY_ID = B.AGCY_ID,
+		          A.FR_DT = B.FR_DT,
+		          A.TO_DT = B.TO_DT,
+		          A.DISAGREE_DT = B.DISAGREE_DT,
+		          A.UPD_DT = B.TDAY,
+		          A.UPD_ID = B.LOGIN_ID
+		WHEN NOT MATCHED THEN
+		    INSERT (
+		        BIZR_NO,
+		        AGCY_ID,
+		        FR_DT,
+		        TO_DT,
+		        DISAGREE_DT,
+		        REG_DT,
+		        REG_ID
+		    )
+		    VALUES (
+		        B.BIZR_NO,
+		        B.AGCY_ID,
+		        B.FR_DT,
+		        B.TO_DT,
+		        B.DISAGREE_DT,
+		        B.TDAY,
+		        B.LOGIN_ID
+		    )
+	</update>
+	
+	<!-- 동의 회원 등록 -->
+	<insert id="insAgreeUser" parameterType="AkcUserInfoWithBizrNoDTO">
+        INSERT INTO API_ORG_AGREE_USER(
+            BIZR_NO, LOGIN_ID, REG_DT, REG_ID
+        )
+		SELECT
+		      #{bizrNo} AS BIZR_NO,
+		      #{loginId} AS LOGIN_ID,
+		      TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS') AS REG_DT,
+		      #{loginId} AS REG_ID
+		FROM  DUAL
+		WHERE NOT EXISTS (
+		    SELECT 1
+		    FROM  API_ORG_AGREE_USER
+		    WHERE BIZR_NO = #{bizrNo}
+		    AND   LOGIN_ID = #{loginId}
+		)
+	</insert>
+	
+	<!-- 동의 회원 삭제 -->
+	<delete id="delAgreeUser" parameterType="AkcUserInfoWithBizrNoDTO">
+		DELETE FROM API_ORG_AGREE_USER
+		WHERE BIZR_NO = #{bizrNo}
+		AND   LOGIN_ID = #{loginId}
+	</delete>
+	
+	<!-- 사업자번호별 동의 회원수 획득 -->
+	<select id="getAgreeUserCnt" resultType="Integer" >
+	   SELECT
+	         COUNT(*)
+	   FROM  API_ORG_AGREE_USER
+	   WHERE BIZR_NO = #{bizrNo}
+	</select>
+	
+	<!-- 사용자 목록 전달 -->
+	<select id="getAgreeUserList" resultType="String">
+       SELECT
+             LOGIN_ID
+       FROM  API_ORG_AGREE_USER
+       WHERE BIZR_NO = #{bizrNo}
+	</select>
+
+</mapper>

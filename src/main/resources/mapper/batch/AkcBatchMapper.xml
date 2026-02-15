@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="the9a.sample.api_sample.batch.mapper.AkcBatchMapper">
+
+    <!-- 배치대상획득 -->
+    <select id="getTarget" resultType="AkcBatchTargetDTO">
+    <![CDATA[
+        SELECT
+              A.BIZR_NO,
+              /*검색대상일을 지정하기 위해, 최저 수준의 날짜(MIN) 설정*/
+              MIN(LST_AUTH_DT) AS LST_AUTH_DT,
+              MIN(LST_SOME2_DT) AS LST_SOME2_DT,
+              MIN(LST_SOME3_DT) AS LST_SOME3_DT
+        FROM  API_ORG_AGREE A,
+            (
+                SELECT
+                      TO_CHAR(SYSDATE,'yyyyMMdd') AS TODAY
+                FROM  DUAL  
+            ) B,
+              API_ORG_AGREE_USER C
+        WHERE A.BIZR_NO = C.BIZR_NO
+        
+        AND   TO_DT > TODAY
+        AND (
+            /*철회내역이 없거나*/
+            DISAGREE_DT IS NULL OR
+            /*철회일 미도래시*/
+            DISAGREE_DT > TODAY
+        )
+        AND (
+            NVL(LST_AUTH_DT,'00010101') < TODAY OR
+            NVL(LST_SOME2_DT,'00010101') < TODAY OR 
+            NVL(LST_SOME3_DT,'00010101') < TODAY
+        )
+        AND  EXISTS (
+            SELECT 1
+            FROM  API_ORG_AGREE_USER B
+            WHERE A.BIZR_NO = B.BIZR_NO
+            HAVING COUNT(B.BIZR_NO) > 0
+        )
+        GROUP BY A.BIZR_NO
+    ]]>
+    </select>
+    
+    <!-- 가까운 업무일 획득 -->
+    <select id="getNearWorkDay">
+    <![CDATA[
+		SELECT
+		      MAX(CALD_DT) AS CALD_DT
+		FROM  BCM_CALD
+		WHERE CALD_DT < #{targetDate}
+		AND   HDAY_YN = 'N'
+		AND   ( SAL_YN <> 'N' OR SAL_YN IS NULL )
+		AND   USE_YN = 'Y'
+		ORDER BY CALD_DT DESC
+	]]>
+    </select>
+    
+
+</mapper>

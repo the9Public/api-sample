@@ -1,0 +1,82 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.2'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'the9a.sample'
+version = '0.0.1-SNAPSHOT'
+description = 'API 처리 :30101, :30102'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+//    all {
+//        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+//        exclude group: 'org.apache.logging.log4j', module: 'log4j-to-slf4j'
+//    }
+}
+
+repositories {
+	mavenCentral()
+	maven { url 'https://jitpack.io' }
+//    maven {
+//        allowInsecureProtocol = true
+//        url = 'https://nexus.[Domain].co.kr/repository/maven-public/'
+//    }
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+//	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.1'
+	compileOnly 'org.projectlombok:lombok'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+//	testImplementation 'org.springframework.boot:spring-boot-starter-web-test'
+	testImplementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.1'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	
+	testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+	
+	implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+	
+    
+    // APACHE UTIL
+    implementation 'org.apache.commons:commons-lang3:3.20.0'
+    implementation 'org.apache.commons:commons-text:1.15.0'
+    
+    // DOC
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
+    
+    //Ojdbc
+    def OjdbcVersion = '23.26.0.0.0'
+    implementation "com.oracle.database.jdbc:ojdbc17:${OjdbcVersion}"
+    runtimeOnly "com.oracle.database.nls:orai18n:${OjdbcVersion}"
+    
+    // Bc prov
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.83'
+    
+    // JitPack
+    implementation 'com.github.the9Public:The9UtilPack:v8.0.2'
+    implementation 'com.github.the9Public:api-sample-modelpack:v0.0.1'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
