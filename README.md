@@ -14,3 +14,5 @@
 10. JDK25 + VirtualThread 적용
 
 ---
+
+[개발경험 리뷰](https://www.notion.so/327f8381517b80ca97c9d555a5235fdc?source=copy_link)
